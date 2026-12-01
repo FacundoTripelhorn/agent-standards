@@ -54,6 +54,8 @@ TEST_CONDITION = "${{ !cancelled() && needs.changes.outputs.docs_only != 'true' 
 CLASSIFIER_STEP_ID = "paths"
 DOCS_ONLY_OUTPUT = "docs_only"
 CLASSIFIER_OUTPUT_EXPRESSION = "${{ steps.paths.outputs.docs_only }}"
+# How a job condition reads the classifier's output.
+CLASSIFIER_OUTPUT = "needs.changes.outputs"
 CHECKOUT_ACTION = "actions/checkout@"
 FULL_HISTORY = 0
 # Workflow-level filters that leave a required check pending (ci.md).
@@ -234,6 +236,17 @@ def test_test_is_skipped_only_on_the_docs_only_output() -> None:
     test = unity_jobs()[TEST_JOB]
     assert test["needs"] == CHANGES_JOB
     assert test["if"] == TEST_CONDITION
+
+
+def test_only_test_is_skipped_on_the_classifier_output() -> None:
+    workflow = yaml.safe_load(TEMPLATE.read_text(encoding="utf-8"))
+    jobs = {**workflow["jobs"], **unity_jobs()}
+    reading = [
+        name
+        for name, job in jobs.items()
+        if CLASSIFIER_OUTPUT in str(job.get("if", ""))
+    ]
+    assert reading == [TEST_JOB]
 
 
 def test_changes_reads_the_full_history_and_exports_the_classifier() -> None:

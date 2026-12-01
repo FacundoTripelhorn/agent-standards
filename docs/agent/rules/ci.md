@@ -93,25 +93,27 @@ jobs, listed in `docs/agent/verification-matrix.md`.
 - Every check you are told to run locally also runs in CI.
 - A check that could not run must not look like a pass. GitHub counts a
   skipped required job as passing, so a required job is never skipped,
-  except on a documentation-only change (below):
+  except `test` on a documentation-only change (below):
   - When a secret it needs is missing, its first step fails with a message
     that names the secret. Never use `if:` on a secret to skip the job.
     It stays red until the owner adds the secret; there is no opt-out.
   - A required job that depends on another (`needs:`) runs with
-    `if: always()` and fails unless that job succeeded, or was skipped
-    because the change is documentation only.
-- A required job may be skipped, with `if:` at job level, only when a
+    `if: always()` and fails unless that job succeeded. The one exception
+    is `test` skipped on a documentation-only change: then the dependent
+    job passes (Unity's `check`).
+- Only `test` may be skipped, with `if:` at job level, and only when a
   `changes` job in the same workflow classified the change as
-  documentation only:
+  documentation only. `standards`, `check` and `build` always run: they
+  read the files a documentation change touches.
   - Documentation is Markdown (`*.md`). Every changed path, both the old
     and the new path of a rename, must be documentation. A repository
     excludes the paths whose Markdown its tests read (Unity: `Assets/`).
   - The classification fails closed: a tag, a manual run, an unknown or
     all-zero base, an empty diff, a failed `changes` job or any other
-    changed path means the job runs.
+    changed path means `test` runs.
   - `changes` writes what it decided and why to the step summary.
   - The skip never depends on a secret. On any other change, a missing
-    secret still fails the job.
+    secret still fails `test`.
   - No workflow-level `paths` or `paths-ignore` on a required check:
     GitHub leaves the check pending instead of reporting it.
 - A required check proves the tests ran, or that the change touched only
