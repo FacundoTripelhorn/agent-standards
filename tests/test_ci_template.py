@@ -22,6 +22,12 @@ CHECK_JOB = "check"
 ALWAYS = "always()"
 SECRET_REFERENCE = re.compile(r"\$\{\{\s*secrets\.(\w+)\s*\}\}")
 SECRET_IN_CONDITION = "secrets."
+# GameCI posts a check run with this token, which needs `checks: write`.
+GAMECI_TOKEN_INPUT = "githubToken"
+NO_TOKEN = ""
+PERMISSIONS = "permissions"
+CHECKS_PERMISSION = "checks"
+WRITE = "write"
 PRESENT = "set"
 PASSED = 0
 FAILED = 1
@@ -46,14 +52,18 @@ def steps(job: str) -> list[dict[str, object]]:
     return found
 
 
-def gameci_secrets() -> list[str]:
-    """The secrets the GameCI step reads, by name."""
+def gameci_step() -> dict[str, object]:
     [runner] = [
         step
         for step in steps(TEST_JOB)
         if str(step.get("uses", "")).startswith(GAMECI_ACTION)
     ]
-    env = runner["env"]
+    return runner
+
+
+def gameci_secrets() -> list[str]:
+    """The secrets the GameCI step reads, by name."""
+    env = gameci_step()["env"]
     assert isinstance(env, dict)
     names = []
     for value in env.values():
@@ -87,6 +97,15 @@ def test_no_job_or_step_is_skipped_on_a_secret() -> None:
         assert SECRET_IN_CONDITION not in str(job.get("if", "")), name
         for step in steps(name):
             assert SECRET_IN_CONDITION not in str(step.get("if", "")), name
+
+
+def test_gameci_does_not_post_a_check_run_it_has_no_permission_for() -> None:
+    inputs = gameci_step().get("with", {})
+    assert isinstance(inputs, dict)
+    job_permissions = unity_jobs()[TEST_JOB].get(PERMISSIONS, {})
+    assert isinstance(job_permissions, dict)
+    can_write_checks = job_permissions.get(CHECKS_PERMISSION) == WRITE
+    assert inputs.get(GAMECI_TOKEN_INPUT) == NO_TOKEN or can_write_checks
 
 
 def test_the_first_test_step_checks_every_secret_gameci_needs() -> None:

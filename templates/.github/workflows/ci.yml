@@ -117,6 +117,10 @@ jobs:
 #           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
 #         with:
 #           testMode: editmode
+#           # No extra "Test Results" check run: posting it needs
+#           # `checks: write`, and the job fails when it cannot post it.
+#           # The test job's own result and log are the report.
+#           githubToken: ''
 #
 #   check:
 #     needs: test
