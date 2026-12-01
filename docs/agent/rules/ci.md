@@ -17,6 +17,13 @@ first").
   cannot run here exits non-zero with the reason.
 - Formatters run in check mode in `just check`. Do not commit unformatted
   code.
+- The shared copies are in Prettier's default format. If the repository
+  runs Prettier with other Markdown options, its config has an override
+  for `AGENTS.md`, `docs/agent/rules/*.md`,
+  `.github/pull_request_template.md` and
+  `.github/ISSUE_TEMPLATE/work-item.md` that sets `tabWidth: 2`,
+  `useTabs: false` and `proseWrap: "preserve"`. Its Prettier then checks
+  the copies without rewriting them. Never exclude the copies from it.
 - Unity is the one exception to "CI calls the recipe": the editor exists in
   CI only as a Docker image, so the `test` job runs the same Edit Mode tests
   through GameCI instead of `just test`.
@@ -29,10 +36,10 @@ first").
 Every repository's CI has these jobs, with these names, so every ruleset
 requires the same checks:
 
-| Job | Runs |
-|---|---|
+| Job     | Runs                               |
+| ------- | ---------------------------------- |
 | `check` | Toolchain setup, then `just check` |
-| `test` | Toolchain setup, then `just test` |
+| `test`  | Toolchain setup, then `just test`  |
 | `build` | Toolchain setup, then `just build` |
 
 Each of these jobs installs `just` with
@@ -45,7 +52,8 @@ the agent-standards action, pinned by SHA, after a checkout with
 `fetch-depth: 0`. It checks `project.yml`, the PR title, file and function
 size, suppressions, pinned actions, release tags, secrets (gitleaks), and
 that the shared copies (`AGENTS.md` block, `docs/agent/rules/`, the PR
-template) match the pinned version: the fix is to run `standards-sync`.
+template and, with GitHub issues, `.github/ISSUE_TEMPLATE/work-item.md`)
+match the pinned version: the fix is to run `standards-sync`.
 Coding practices that need judgement, such as names over literals, are not
 checked by CI; they are reviewed. Findings appear on the lines
 of the PR diff, each with the fix and the rule. It starts in `mode: warn`;
