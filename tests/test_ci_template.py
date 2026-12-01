@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import textwrap
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -69,6 +70,11 @@ TAG_REF = "refs/tags/v1.0.0"
 PR_REF = "refs/pull/1/merge"
 ZERO_SHA = "0" * 40
 UNKNOWN_SHA = "1" * 40
+# Values the scripts compare: each appears only on its `readonly` line.
+# Message lines (echo, comments, reason and decision text) are not covered.
+COMPARED_VALUE = re.compile(r"\b(pull_request|push|success|skipped|true|false)\b")
+DEFINITION_LINE = re.compile(r"^\s*readonly ")
+MESSAGE_LINE = re.compile(r"^\s*(echo |#|reason=|decision=)")
 # Stands for the base commit in a parameter list, filled in by the test.
 BASE_COMMIT = "<base>"
 # The expressions and runner variables the classifier reads and writes.
@@ -174,7 +180,7 @@ def test_a_missing_secret_fails_and_is_named() -> None:
 
 def run_check(test_result: str, docs_only: str) -> int:
     """Run `check`'s script with the values GitHub would put in its env."""
-    [step] = steps(CHECK_JOB)
+    step = check_step()
     env = step["env"]
     assert isinstance(env, dict)
     values = {TEST_RESULT_EXPRESSION: test_result, DOCS_ONLY_EXPRESSION: docs_only}
@@ -413,3 +419,28 @@ def test_classifier_runs_the_tests_on_an_empty_diff(
     docs_only, summary = classify(history, tmp_path, PULL_REQUEST, PR_REF, base)
     assert docs_only == NOT_DOCS_ONLY
     assert EMPTY_DIFF_REASON in summary
+
+
+def check_step() -> dict[str, object]:
+    [step] = steps(CHECK_JOB)
+    return step
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        pytest.param(classifier_step, id="classifier"),
+        pytest.param(check_step, id="check"),
+    ],
+)
+def test_scripts_compare_named_values_only(
+    script: Callable[[], dict[str, object]],
+) -> None:
+    bare = [
+        line
+        for line in str(script()["run"]).splitlines()
+        if COMPARED_VALUE.search(line)
+        and not DEFINITION_LINE.match(line)
+        and not MESSAGE_LINE.match(line)
+    ]
+    assert bare == []

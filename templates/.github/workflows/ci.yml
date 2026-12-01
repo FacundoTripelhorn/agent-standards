@@ -115,38 +115,51 @@ jobs:
 #           PUSH_BEFORE: ${{ github.event.before }}
 #         run: |
 #           set -euo pipefail
+#           readonly PULL_REQUEST_EVENT=pull_request
+#           readonly PUSH_EVENT=push
+#           readonly BRANCH_REF_PREFIX=refs/heads/
+#           readonly ZERO_SHA_PATTERN='^0+$'
+#           # The tests read Markdown under this path, so it is not documentation.
+#           readonly ASSETS_DIR=Assets/
+#           readonly MARKDOWN_SUFFIX=.md
+#           # The docs_only values. IS_DOCS_ONLY must match the value test's `if:`
+#           # and check's script compare with.
+#           readonly IS_DOCS_ONLY=true
+#           readonly NOT_DOCS_ONLY=false
+#           # Read as needs.changes.outputs.docs_only by test and check.
+#           readonly OUTPUT_NAME=docs_only
 #           base=""
 #           case "$EVENT" in
-#             pull_request) base="$PR_BASE" ;;
-#             push) if [[ "$GITHUB_REF" == refs/heads/* ]]; then base="$PUSH_BEFORE"; fi ;;
+#             "$PULL_REQUEST_EVENT") base="$PR_BASE" ;;
+#             "$PUSH_EVENT") if [[ "$GITHUB_REF" == "$BRANCH_REF_PREFIX"* ]]; then base="$PUSH_BEFORE"; fi ;;
 #           esac
-#           docs_only=false
+#           docs_only="$NOT_DOCS_ONLY"
 #           reason="a tag, a manual run or an unknown base"
 #           # --no-renames lists both the old and the new path of a rename.
-#           if [[ -n "$base" && ! "$base" =~ ^0+$ ]] && files=$(git diff --name-only --no-renames "$base" HEAD); then
+#           if [[ -n "$base" && ! "$base" =~ $ZERO_SHA_PATTERN ]] && files=$(git diff --name-only --no-renames "$base" HEAD); then
 #             reason="the diff is empty"
 #             if [[ -n "$files" ]]; then
-#               docs_only=true
-#               reason="every changed path is Markdown outside Assets/"
+#               docs_only="$IS_DOCS_ONLY"
+#               reason="every changed path is Markdown outside $ASSETS_DIR"
 #               while IFS= read -r path; do
 #                 case "$path" in
-#                   Assets/*) ;;  # the tests read Markdown here
-#                   *.md) continue ;;
+#                   "$ASSETS_DIR"*) ;;
+#                   *"$MARKDOWN_SUFFIX") continue ;;
 #                 esac
-#                 docs_only=false
-#                 reason="a changed path is not Markdown outside Assets/"
+#                 docs_only="$NOT_DOCS_ONLY"
+#                 reason="a changed path is not Markdown outside $ASSETS_DIR"
 #                 break
 #               done <<< "$files"
 #             fi
 #           fi
-#           if [ "$docs_only" = "true" ]; then
+#           if [ "$docs_only" = "$IS_DOCS_ONLY" ]; then
 #             decision="Documentation only, so test is skipped"
 #           else
 #             decision="Not documentation only, so test runs"
 #           fi
 #           echo "$decision: $reason." | tee -a "$GITHUB_STEP_SUMMARY"
 #           # Last, so a failed step above leaves it empty and the tests run.
-#           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+#           echo "$OUTPUT_NAME=$docs_only" >> "$GITHUB_OUTPUT"
 #
 #   test:
 #     needs: changes
@@ -194,10 +207,15 @@ jobs:
 #           TEST_RESULT: ${{ needs.test.result }}
 #           DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
 #         run: |
-#           if [ "$TEST_RESULT" = "success" ]; then
+#           # needs.test.result values (GitHub Actions)
+#           readonly TEST_SUCCEEDED=success
+#           readonly TEST_SKIPPED=skipped
+#           # Must match IS_DOCS_ONLY in the changes job's classifier.
+#           readonly IS_DOCS_ONLY=true
+#           if [ "$TEST_RESULT" = "$TEST_SUCCEEDED" ]; then
 #             exit 0
 #           fi
-#           if [ "$TEST_RESULT" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then
+#           if [ "$TEST_RESULT" = "$TEST_SKIPPED" ] && [ "$DOCS_ONLY" = "$IS_DOCS_ONLY" ]; then
 #             echo "::notice::Only documentation changed, so test was skipped and nothing was compiled."
 #             exit 0
 #           fi
