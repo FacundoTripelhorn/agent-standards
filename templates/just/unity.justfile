@@ -6,7 +6,8 @@
 # Without it they stop with a message: report those checks as "not run".
 # CI has no editor for these recipes: its `test` job runs the same EditMode
 # tests through GameCI, and its `check` job passes only when that run
-# compiled the project (templates/.github/workflows/ci.yml). Shared recipes:
+# compiled the project, or when only documentation changed and `test` was
+# skipped (templates/.github/workflows/ci.yml). Shared recipes:
 # docs/agent/rules/ci.md.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
