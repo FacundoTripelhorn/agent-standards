@@ -83,15 +83,89 @@ jobs:
 # through GameCI instead of `just test`, and `check` passes only when that
 # run compiled the project, instead of running `just check` (ci.md, "Same
 # commands locally and in CI"). `build` keeps the recipe. Replace the
-# `check` and `test` jobs above with these two.
+# `check` and `test` jobs above with these, and add `changes`.
 #
 # The secrets are those GameCI's activation needs; a Personal license uses
 # UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD. When one is missing, `test`
-# fails and names it; it is never skipped, because GitHub counts a skipped
-# required job as passing (ci.md, "CI is the source of truth"). Dependabot
-# PRs read Dependabot secrets, so the owner adds the same ones there too.
+# fails and names it; it is never skipped for that, because GitHub counts a
+# skipped required job as passing (ci.md, "CI is the source of truth").
+# Dependabot PRs read Dependabot secrets, so the owner adds the same ones
+# there too.
+#
+# The one skip ci.md allows: on a documentation-only change, `changes` says
+# so and `test` does not start GameCI at all. Documentation means Markdown
+# outside Assets/, where the tests read Markdown too; add any other path
+# whose Markdown the tests read to the `Assets/*` line. Everything else, and
+# every tag, manual run, unknown base or empty diff, runs the tests.
+#
+#   changes:
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 5
+#     outputs:
+#       docs_only: ${{ steps.paths.outputs.docs_only }}
+#     steps:
+#       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+#         with:
+#           fetch-depth: 0  # the diff needs the base commit
+#       - name: Classify the changed paths
+#         id: paths
+#         env:
+#           EVENT: ${{ github.event_name }}
+#           PR_BASE: ${{ github.event.pull_request.base.sha }}
+#           PUSH_BEFORE: ${{ github.event.before }}
+#         run: |
+#           set -euo pipefail
+#           readonly PULL_REQUEST_EVENT=pull_request
+#           readonly PUSH_EVENT=push
+#           readonly BRANCH_REF_PREFIX=refs/heads/
+#           readonly ZERO_SHA_PATTERN='^0+$'
+#           # The tests read Markdown under this path, so it is not documentation.
+#           readonly ASSETS_DIR=Assets/
+#           readonly MARKDOWN_SUFFIX=.md
+#           # The docs_only values. IS_DOCS_ONLY must match the value test's `if:`
+#           # and check's script compare with.
+#           readonly IS_DOCS_ONLY=true
+#           readonly NOT_DOCS_ONLY=false
+#           # Read as needs.changes.outputs.docs_only by test and check.
+#           readonly OUTPUT_NAME=docs_only
+#           base=""
+#           case "$EVENT" in
+#             "$PULL_REQUEST_EVENT") base="$PR_BASE" ;;
+#             "$PUSH_EVENT") if [[ "$GITHUB_REF" == "$BRANCH_REF_PREFIX"* ]]; then base="$PUSH_BEFORE"; fi ;;
+#           esac
+#           docs_only="$NOT_DOCS_ONLY"
+#           reason="a tag, a manual run or an unknown base"
+#           # --no-renames lists both the old and the new path of a rename.
+#           if [[ -n "$base" && ! "$base" =~ $ZERO_SHA_PATTERN ]] && files=$(git diff --name-only --no-renames "$base" HEAD); then
+#             reason="the diff is empty"
+#             if [[ -n "$files" ]]; then
+#               docs_only="$IS_DOCS_ONLY"
+#               reason="every changed path is Markdown outside $ASSETS_DIR"
+#               while IFS= read -r path; do
+#                 case "$path" in
+#                   "$ASSETS_DIR"*) ;;
+#                   *"$MARKDOWN_SUFFIX") continue ;;
+#                 esac
+#                 docs_only="$NOT_DOCS_ONLY"
+#                 reason="a changed path is not Markdown outside $ASSETS_DIR"
+#                 break
+#               done <<< "$files"
+#             fi
+#           fi
+#           if [ "$docs_only" = "$IS_DOCS_ONLY" ]; then
+#             decision="Documentation only, so test is skipped"
+#           else
+#             decision="Not documentation only, so test runs"
+#           fi
+#           echo "$decision: $reason." | tee -a "$GITHUB_STEP_SUMMARY"
+#           # Last, so a failed step above leaves it empty and the tests run.
+#           echo "$OUTPUT_NAME=$docs_only" >> "$GITHUB_OUTPUT"
 #
 #   test:
+#     needs: changes
+#     # Skipped only when `changes` said documentation only. If `changes`
+#     # failed, its output is empty and the tests run. Never add a secret here.
+#     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
 #     runs-on: ubuntu-latest
 #     timeout-minutes: 30
 #     steps:
@@ -123,16 +197,27 @@ jobs:
 #           githubToken: ''
 #
 #   check:
-#     needs: test
+#     needs: [changes, test]
 #     if: always()  # never skipped: it fails instead (ci.md)
 #     runs-on: ubuntu-latest
 #     timeout-minutes: 5
 #     steps:
-#       - name: The project compiled in the test job
+#       - name: The project compiled in the test job, or only documentation changed
 #         env:
 #           TEST_RESULT: ${{ needs.test.result }}
+#           DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
 #         run: |
-#           if [ "$TEST_RESULT" != "success" ]; then
-#             echo "::error::check relies on the GameCI compile in the test job, which ended as $TEST_RESULT."
-#             exit 1
+#           # needs.test.result values (GitHub Actions)
+#           readonly TEST_SUCCEEDED=success
+#           readonly TEST_SKIPPED=skipped
+#           # Must match IS_DOCS_ONLY in the changes job's classifier.
+#           readonly IS_DOCS_ONLY=true
+#           if [ "$TEST_RESULT" = "$TEST_SUCCEEDED" ]; then
+#             exit 0
 #           fi
+#           if [ "$TEST_RESULT" = "$TEST_SKIPPED" ] && [ "$DOCS_ONLY" = "$IS_DOCS_ONLY" ]; then
+#             echo "::notice::Only documentation changed, so test was skipped and nothing was compiled."
+#             exit 0
+#           fi
+#           echo "::error::check relies on the GameCI compile in the test job, which ended as $TEST_RESULT."
+#           exit 1
