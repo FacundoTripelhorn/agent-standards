@@ -10,6 +10,15 @@ from pathlib import Path
 
 from standards.constants import Check, Rule
 from standards.findings import Finding
+from standards.manifest import (
+    MANIFEST_FILE,
+    ManifestError,
+    ObsoleteCopy,
+    expected_manifest,
+    obsolete_copies,
+    read_manifest,
+    render,
+)
 from standards.project_config import Project
 from standards.shared import (
     ACTION_REPOSITORY,
@@ -106,17 +115,60 @@ def _block_findings(repo: Path, root: Path) -> list[Finding]:
     return []
 
 
+def _obsolete_finding(copy: ObsoleteCopy, repo: Path) -> Finding:
+    message = f"`{copy.path}` is a shared copy agent-standards no longer ships."
+    if not copy.edited:
+        return _finding(message + " It was removed or renamed there.", copy.path, repo)
+    return Finding(
+        Check.SHARED_COPY,
+        message + " It was edited here, so standards-sync keeps it.",
+        "Delete it if nothing in it is needed. To keep it as this project's "
+        f"own file, remove its line from `{MANIFEST_FILE}`.",
+        Rule.CI,
+        copy.path,
+    )
+
+
+def _manifest_findings(repo: Path, root: Path, copies: list[str]) -> list[Finding]:
+    try:
+        recorded = read_manifest(repo)
+    except ManifestError as error:
+        message = f"Invalid `{MANIFEST_FILE}`: {error}. Nothing it names is deleted."
+        return [_finding(message, MANIFEST_FILE, repo)]
+    if recorded is None:
+        message = f"`{MANIFEST_FILE}` is missing."
+        return [_finding(message, MANIFEST_FILE, repo)]
+    shipped = set(copied_files(root, None))
+    obsolete = obsolete_copies(repo, recorded, shipped)
+    findings = []
+    for copy in obsolete:
+        if unsafe_destinations(repo, [copy.path]):
+            findings.append(_unsafe_finding(copy.path))
+        else:
+            findings.append(_obsolete_finding(copy, repo))
+    texts = {name: shared_text(root, name) for name in copies}
+    kept = [copy for copy in obsolete if copy.edited]
+    if read(repo / MANIFEST_FILE) != render(expected_manifest(texts, kept)):
+        version = package_version()
+        message = f"`{MANIFEST_FILE}` does not list the copies of {version}."
+        findings.append(_finding(message, MANIFEST_FILE, repo))
+    return findings
+
+
 def check_shared_copies(repo: Path, project: Project | None) -> list[Finding]:
-    """Report each copy that is missing, differs from this version, or sits
-    behind a symlink the sync would refuse to write through."""
+    """Report each copy that is missing, differs from this version, is no
+    longer shipped, or sits behind a symlink the sync would refuse to write
+    through, and an inventory that is missing, invalid or out of date."""
     if project is None or is_origin(repo):
         return []
     repo = repo.resolve()
     root = shared_root()
     copies = copied_files(root, project.tracker)
-    unsafe = unsafe_destinations(repo, [*copies, AGENTS_FILE])
+    unsafe = unsafe_destinations(repo, [*copies, AGENTS_FILE, MANIFEST_FILE])
     findings = [_unsafe_finding(name) for name in unsafe]
     findings += _copy_findings(repo, root, [n for n in copies if n not in unsafe])
     if AGENTS_FILE not in unsafe:
         findings += _block_findings(repo, root)
+    if MANIFEST_FILE not in unsafe:
+        findings += _manifest_findings(repo, root, copies)
     return findings

@@ -51,7 +51,8 @@ Where things live, by the kind of task. Read this before searching the code.
 | Parsing, tree-sitter node names | `src/standards/syntax.py`, `src/standards/node_types.py` |
 | Annotations and job summary | `src/standards/findings.py` |
 | Which files are shared copies, the `AGENTS.md` block markers | `src/standards/shared.py` |
-| `standards-sync` (writes the copies) | `src/standards/sync.py` |
+| `standards-sync` (writes the copies, removes obsolete ones) | `src/standards/sync.py` |
+| The inventory of managed copies (`.github/agent-standards.sha256`) | `src/standards/manifest.py` |
 | Drift check of the copies | `src/standards/check_shared.py` |
 | Bundling the shared files into the package | `pyproject.toml` (`force-include`) |
 | Secrets (gitleaks) | `action.yml` |
