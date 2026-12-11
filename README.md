@@ -72,14 +72,19 @@ One PR per repository, for its own issue (`<KEY>-<n> Adopt the shared rules`):
 5. A `justfile` from `templates/just/` and CI from
    `templates/.github/workflows/ci.yml`, with both actions from this
    repository (the checks and `setup-just`) pinned to the same commit SHA.
-6. `.github/dependabot.yml` and `.gitattributes`. Where
+6. Optional, automatic upgrades (`ci.md`, "Upgrades"):
+   `templates/.github/workflows/standards-upgrade.yml`, pinned to the same
+   commit. The owner installs the GitHub App on the repository and adds the
+   Dependabot secrets `STANDARDS_APP_CLIENT_ID` and
+   `STANDARDS_APP_PRIVATE_KEY`.
+7. `.github/dependabot.yml` and `.gitattributes`. Where
    the repository already has one of these files, add the template's lines
    to it; never replace it (an existing `.gitattributes` may hold
    rules the build depends on).
-7. Documents outside the list in `docs/agent/rules/docs.md`: fold what is
+8. Documents outside the list in `docs/agent/rules/docs.md`: fold what is
    still true into the standard ones, and list the rest under "Other
    documents" in `AGENTS.md` or remove them, with the owner's approval.
-8. Settings, done by the owner: squash merge only with the PR title as the
+9. Settings, done by the owner: squash merge only with the PR title as the
    commit, and `standards`, `check`, `test` and `build` as required checks.
    If the repository limits which actions may run (Settings → Actions →
    General), allow `FacundoTripelhorn/agent-standards` and its subpaths

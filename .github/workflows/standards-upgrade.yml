@@ -1,0 +1,77 @@
+# Reusable workflow: commit the shared copies of the release a Dependabot PR
+# moves the agent-standards pin to, into that same PR. Repositories call it
+# from templates/.github/workflows/standards-upgrade.yml. Rules: ci.md,
+# "Upgrades". It writes only through a GitHub App token minted for this run.
+name: Standards upgrade
+
+on:
+  workflow_call:
+    inputs:
+      pull-request:
+        description: "The PR to upgrade; empty means the PR that started the run."
+        type: string
+        default: ""
+    secrets:
+      client-id:
+        description: "The GitHub App's client ID (Dependabot secret STANDARDS_APP_CLIENT_ID)."
+        required: true
+      private-key:
+        description: "The GitHub App's private key (Dependabot secret STANDARDS_APP_PRIVATE_KEY)."
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ secrets.client-id }}
+          private-key: ${{ secrets.private-key }}
+          permission-contents: write
+      # The PR's branch, only when it is open and lives in this repository.
+      - id: pr
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          NUMBER: ${{ inputs.pull-request || github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if ! [[ "$NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error title=standards-upgrade::No pull request number to upgrade."
+            exit 1
+          fi
+          branch=$(gh api "repos/$REPOSITORY/pulls/$NUMBER" \
+            --jq 'select(.state == "open" and .head.repo.full_name == env.REPOSITORY) | .head.ref')
+          if [ -z "$branch" ]; then
+            echo "::error title=standards-upgrade::PR $NUMBER is not an open PR from a branch of $REPOSITORY."
+            exit 1
+          fi
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.branch }}
+          token: ${{ steps.token.outputs.token }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      # The command runs from this workflow's own commit; it runs
+      # standards-sync from the commit the repository pins.
+      - id: upgrade
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          git config user.name "$APP_SLUG[bot]"
+          git config user.email "$APP_SLUG[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
+          status=0
+          uvx --from "git+https://github.com/FacundoTripelhorn/agent-standards@$WORKFLOW_SHA" \
+            standards-upgrade || status=$?
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+          exit "$status"
+        shell: bash

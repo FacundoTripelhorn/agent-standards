@@ -97,6 +97,9 @@ of them and the owner merges once.
   Updating a repository to a new agent-standards release is one PR: move the
   action's pin to the new commit, then run
   `uvx --from git+https://github.com/FacundoTripelhorn/agent-standards@<sha> standards-sync` with that commit.
+  In a repository set up for automatic upgrades (`ci.md`, "Upgrades"),
+  Dependabot's PR moves the pins and the `standards-upgrade` workflow adds
+  that sync to the same PR; review it like any other.
 - `standards-sync` records the copies it manages, with the sha256 of their
   text, in `.github/agent-standards.sha256`. When agent-standards removes or
   renames a shared file, the next sync deletes the old copy if its text
