@@ -67,8 +67,9 @@ the agent-standards action, pinned by SHA, after a checkout with
 size, suppressions, pinned actions, release tags, secrets (gitleaks), and
 that the shared copies (`AGENTS.md` block, `docs/agent/rules/`, the PR
 template and, with GitHub issues, the `work-item.md` and `epic.md` issue
-templates in `.github/ISSUE_TEMPLATE/`)
-match the pinned version: the fix is to run `standards-sync`.
+templates in `.github/ISSUE_TEMPLATE/`) match the pinned version, that
+`.github/agent-standards.sha256` lists them, and that no copy of a file the
+pinned version no longer ships is left: the fix is to run `standards-sync`.
 Coding practices that need judgement, such as names over literals, are not
 checked by CI; they are reviewed. Findings appear on the lines
 of the PR diff, each with the fix and the rule. It starts in `mode: warn`;

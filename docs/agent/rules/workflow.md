@@ -97,6 +97,12 @@ of them and the owner merges once.
   Updating a repository to a new agent-standards release is one PR: move the
   action's pin to the new commit, then run
   `uvx --from git+https://github.com/FacundoTripelhorn/agent-standards@<sha> standards-sync` with that commit.
+- `standards-sync` records the copies it manages, with the sha256 of their
+  text, in `.github/agent-standards.sha256`. When agent-standards removes or
+  renames a shared file, the next sync deletes the old copy if its text
+  still matches that record. A copy edited in the repository is kept and
+  reported: delete it, or remove its line from the record to keep it as the
+  project's own file. A file the record does not name is never deleted.
 - A release is a PR whose issue asks for it: it changes only the version,
   and after it merges the owner tags that commit `v<version>`. CI checks that
   the tag matches `version_file`.
