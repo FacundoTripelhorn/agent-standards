@@ -85,7 +85,10 @@ def parse(text: str) -> dict[str, str]:
 
 def read_manifest(repo: Path) -> dict[str, str] | None:
     """The repository's inventory, or None if it has none yet."""
-    text = read(repo / MANIFEST_FILE)
+    try:
+        text = read(repo / MANIFEST_FILE)
+    except UnicodeDecodeError as error:
+        raise ManifestError(f"it is not UTF-8 text ({error.reason})") from error
     return None if text is None else parse(text)
 
 

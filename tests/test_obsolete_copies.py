@@ -195,6 +195,17 @@ def test_an_invalid_inventory_deletes_nothing(
     assert "Invalid" in message
 
 
+def test_an_inventory_that_is_not_utf8_deletes_nothing(
+    repo: Repo, renamed: Path
+) -> None:
+    manifest = repo.root / MANIFEST_FILE
+    manifest.write_bytes(manifest.read_text().encode("utf-16"))
+    assert sync(["--repo", str(repo.root)]) == EXIT_INVALID_MANIFEST
+    assert (repo.root / OLD).is_file()
+    [message] = [text for path, text in drift(repo) if path == MANIFEST_FILE]
+    assert "Invalid" in message and "UTF-8" in message
+
+
 def test_a_duplicate_entry_is_invalid() -> None:
     entry = f"{'a' * 64}  docs/agent/rules/x.md\n"
     with pytest.raises(ManifestError, match="repeats"):
