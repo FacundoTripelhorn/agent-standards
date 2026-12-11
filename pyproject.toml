@@ -38,6 +38,7 @@ packages = ["src/standards"]
 "docs/agent/rules" = "standards/files/docs/agent/rules"
 ".github/pull_request_template.md" = "standards/files/.github/pull_request_template.md"
 ".github/ISSUE_TEMPLATE/work-item.md" = "standards/files/.github/ISSUE_TEMPLATE/work-item.md"
+".github/ISSUE_TEMPLATE/epic.md" = "standards/files/.github/ISSUE_TEMPLATE/epic.md"
 
 [tool.ruff]
 line-length = 88

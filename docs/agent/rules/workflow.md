@@ -23,6 +23,7 @@ or making a release.
   `KEY-12 Export invoices as CSV`. It becomes the commit on the default branch.
 - **Commits:** one line, `<ID> <issue title>`, no body. PRs are merged with
   squash, so the default branch gets exactly one one-line commit per issue.
+  That holds for an epic too: see [Epics](#epics).
 - **Closing the issue:** the PR body says `Closes #<number>` for GitHub
   issues, or `Closes KEY-12` for Linear issues (Linear also links the PR by the ID in
   the branch name).
@@ -38,6 +39,40 @@ or making a release.
   pass you did not see.
 - A project with `status: paused` in `project.yml` gets no new work unless
   the owner asks for it explicitly.
+
+## Epics
+
+An epic delivers several issues together, so an agent can work through all
+of them and the owner merges once.
+
+- **What an epic is:** a parent issue whose sub-issues list the work in
+  order: GitHub sub-issues with `tracker: github`, Linear sub-issues with
+  `tracker: linear`. Write it with the epic issue template: Goal, Sub-issues
+  in order, Owner gates, Done when.
+- **Epic branch:** the epic's ID (`KEY-30`, or `claude/KEY-30` where a
+  platform needs a prefix), cut from the default branch. Nobody force-pushes
+  or rewrites it. Keep it current by merging the default branch into it,
+  never by rebasing.
+- **Issue branches and PRs:** each sub-issue still gets its own branch, cut
+  from the epic branch, and its own PR targeting the epic branch, titled
+  `<ID> <issue title>`. Every other rule applies to it as to any PR: tests,
+  secrets, one issue per PR, the checks reported with their real results.
+- **Merging an issue PR:** squash-merged into the epic branch, so the epic
+  branch has one one-line commit per issue. An agent may merge it only when
+  all of these hold:
+  - every check run ended with success, skipped or neutral;
+  - no review thread is unresolved and not outdated;
+  - the PR's base is the epic branch;
+  - its issue is a sub-issue of that epic.
+- **The epic PR:** from the epic branch to the default branch, titled
+  `<EPIC-ID> <epic title>`. Its body lists every sub-issue with
+  `Closes #<number>` or `Closes KEY-n`: GitHub does not close an issue when
+  its PR merges into a branch other than the default one. It lists the
+  owner-only checks (Windows, the Unity editor, real accounts) once, for the
+  whole epic.
+- **Merging the epic PR:** only the owner does it, with a rebase merge, so
+  each issue's commit lands on the default branch unchanged. The repository
+  must allow rebase merging; that setting is the owner's.
 
 ## Language
 

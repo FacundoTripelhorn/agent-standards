@@ -14,6 +14,7 @@ itself (`project.yml`), the issue and PR templates, and the size thresholds.
 | `project.example.yml` | The `project.yml` every repository has at its root. |
 | `.github/pull_request_template.md` | PR template every repository uses. |
 | `.github/ISSUE_TEMPLATE/work-item.md` | Issue template synced into GitHub-tracked projects (same fields in Linear). |
+| `.github/ISSUE_TEMPLATE/epic.md` | Epic issue template synced into GitHub-tracked projects (`workflow.md`, "Epics"). |
 | `templates/docs/agent/` | Starting points for the three agent docs every repository has. |
 | `templates/docs/design.md` | Headings for the optional design document. |
 | `templates/just/` | `justfile` starting points for Python (uv), TypeScript (pnpm/npm) and Unity. |
@@ -61,7 +62,7 @@ One PR per repository, for its own issue (`<KEY>-<n> Adopt the shared rules`):
 3. The shared copies, written by `standards-sync` from the version the
    repository pins: the block in `AGENTS.md`, `docs/agent/rules/`, the PR
    template and, unless `project.yml` says `tracker: linear`, the issue
-   template `.github/ISSUE_TEMPLATE/work-item.md`.
+   templates `.github/ISSUE_TEMPLATE/work-item.md` and `epic.md`.
 
    ```
    uvx --from git+https://github.com/FacundoTripelhorn/agent-standards@<sha> standards-sync
@@ -91,9 +92,9 @@ here keep a placeholder. A patch release only fixes the check, so it leaves
 the copies as they are. The canonical `.github/pull_request_template.md` is
 owned by the sync in every repository; project-specific alternatives use
 other names under `.github/PULL_REQUEST_TEMPLATE/`. Likewise the sync owns
-`.github/ISSUE_TEMPLATE/work-item.md` and never touches the repository's
-other issue templates; the first sync overwrites a copy made by hand.
-Repositories with `tracker: linear` don't get it, and a copy they already
+`.github/ISSUE_TEMPLATE/work-item.md` and `epic.md` and never touches the
+repository's other issue templates; the first sync overwrites a copy made by
+hand. Repositories with `tracker: linear` don't get them, and a copy they already
 have is left alone and not checked. Copies are never edited
 by hand: the `standards` job reports drift, and `standards-sync` rewrites
 them. To move a repository to a new release, update the action's pin
@@ -116,7 +117,8 @@ and in CI"):
       "AGENTS.md",
       "docs/agent/rules/*.md",
       ".github/pull_request_template.md",
-      ".github/ISSUE_TEMPLATE/work-item.md"
+      ".github/ISSUE_TEMPLATE/work-item.md",
+      ".github/ISSUE_TEMPLATE/epic.md"
     ],
     "options": { "tabWidth": 2, "useTabs": false, "proseWrap": "preserve" }
   }

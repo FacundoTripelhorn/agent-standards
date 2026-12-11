@@ -17,8 +17,9 @@ VERSION_TOKEN = "{agent-standards-version}"
 BASE_FILE = "AGENTS.base.md"
 AGENTS_FILE = "AGENTS.md"
 PR_TEMPLATE = ".github/pull_request_template.md"
-# Only this template: a repository's other issue templates are its own.
+# Only these templates: a repository's other issue templates are its own.
 ISSUE_TEMPLATE = ".github/ISSUE_TEMPLATE/work-item.md"
+EPIC_TEMPLATE = ".github/ISSUE_TEMPLATE/epic.md"
 MARKDOWN_GLOB = "*.md"
 # The shared block in AGENTS.md starts with a line beginning with
 # BLOCK_START and ends with the BLOCK_END line.
@@ -75,13 +76,13 @@ def unsafe_destinations(repo: Path, names: list[str]) -> list[str]:
 
 
 def copied_files(root: Path, tracker: Tracker | None) -> list[str]:
-    """Repository paths of the files copied whole. The issue template is for
-    GitHub issues, so a repository with `tracker: linear` does not get it;
-    one whose tracker is unknown (no valid project.yml yet) does."""
+    """Repository paths of the files copied whole. The issue templates are
+    for GitHub issues, so a repository with `tracker: linear` does not get
+    them; one whose tracker is unknown (no valid project.yml yet) does."""
     rules = sorted((root / RULES_DIR).glob(MARKDOWN_GLOB))
     templates = [PR_TEMPLATE]
     if tracker is not Tracker.LINEAR:
-        templates.append(ISSUE_TEMPLATE)
+        templates += [ISSUE_TEMPLATE, EPIC_TEMPLATE]
     return [f"{RULES_DIR}/{path.name}" for path in rules] + templates
 
 

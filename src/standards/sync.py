@@ -4,7 +4,7 @@
         standards-sync
 
 Writes `docs/agent/rules/*.md`, the PR template and (unless project.yml says
-`tracker: linear`) the work-item issue template, and replaces the shared
+`tracker: linear`) the work-item and epic issue templates, and replaces the shared
 block in `AGENTS.md`. With `--check` it only reports what would change.
 """
 
