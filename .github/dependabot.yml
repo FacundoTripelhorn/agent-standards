@@ -1,11 +1,11 @@
-# Dependency upgrades: weekly, minor and patch grouped into one PR per
+# Dependency upgrades: monthly, minor and patch grouped into one PR per
 # ecosystem (docs/agent/rules/dependencies.md).
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     groups:
       actions:
         patterns: ["*"]
@@ -15,7 +15,7 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     groups:
       minor-patch:
         update-types: ["minor", "patch"]
