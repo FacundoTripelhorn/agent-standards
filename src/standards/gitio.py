@@ -120,3 +120,49 @@ def tracked_files(repo: Path, rev: str = "HEAD") -> list[str]:
     """Every file git tracks at a commit."""
     out = git(repo, "ls-tree", "-r", "-z", "--name-only", rev)
     return [path for path in out.split(NUL) if path]
+
+
+# `git ls-remote --tags` prints an annotated tag twice: the tag object, then
+# the commit it points to with this suffix on the ref.
+PEELED_SUFFIX = "^{}"
+TAGS_PREFIX = "refs/tags/"
+
+
+def remote_tag_commits(url: str) -> dict[str, str]:
+    """Each tag of a remote repository and the commit it points to."""
+    result = subprocess.run(
+        ["git", "ls-remote", "--tags", url],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    commits: dict[str, str] = {}
+    peeled: dict[str, str] = {}
+    for line in result.stdout.splitlines():
+        sha, _, ref = line.partition("\t")
+        name = ref.removeprefix(TAGS_PREFIX)
+        if name.endswith(PEELED_SUFFIX):
+            peeled[name.removesuffix(PEELED_SUFFIX)] = sha
+        else:
+            commits[name] = sha
+    return commits | peeled
+
+
+def uncommitted_paths(repo: Path) -> list[str]:
+    """Files that differ from HEAD: changed, deleted or untracked."""
+    out = git(repo, "status", "--porcelain", "-z", "--untracked-files=all")
+    paths = []
+    fields = out.split(NUL)
+    index = 0
+    while index < len(fields) and fields[index]:
+        status, path = fields[index][:2], fields[index][3:]
+        paths.append(path)
+        # A rename's record is followed by its original path.
+        index += 2 if Status.RENAMED in status else 1
+    return paths
+
+
+def commit_paths(repo: Path, paths: list[str], message: str) -> None:
+    """Stage exactly these paths (deletions too) and commit them."""
+    git(repo, "add", "--all", "--", *paths)
+    git(repo, "commit", "--quiet", "--message", message, "--", *paths)

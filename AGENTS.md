@@ -21,13 +21,16 @@ shared rules. This project also has:
 
 - **Modules:** `run` → `checks_repo`, `checks_code`, `check_shared` →
   `metrics`, `suppressions`, `manifest`, `pins` → `shared` → `syntax` →
-  `node_types`. `sync` (the `standards-sync` command) → `manifest` →
-  `shared`. `context`, `gitio`, `project_config`, `findings` and
+  `node_types`. `upgrade` (the `standards-upgrade` command) → `sync`,
+  `pins`. `sync` (the `standards-sync` command) → `manifest` → `shared`. `context`, `gitio`, `project_config`, `findings` and
   `constants` are used by all of them.
   Imports only go in the direction of the arrows.
 - **External systems:** git (through `gitio` only), the GitHub event file
   and step summary (through `context` and `findings`), gitleaks (in
-  `action.yml` only), the `just` release download (in `setup-just/` only).
+  `action.yml` only), the `just` release download (in `setup-just/` only),
+  `uvx` running another agent-standards commit (in `upgrade` only), the
+  GitHub App token and push (in `.github/workflows/standards-upgrade.yml`
+  only).
 - **Invariants:**
   - Existing debt never blocks: size and suppressions are compared with the
     base commit, and only growth is reported.

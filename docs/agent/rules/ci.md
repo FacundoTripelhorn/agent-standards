@@ -91,6 +91,28 @@ jobs, listed in `docs/agent/verification-matrix.md`.
   `workflow_dispatch` only for manual runs; no `schedule:` unless the issue
   asks for one.
 
+## Upgrades
+
+A repository can let Dependabot's agent-standards PR bring the matching
+shared copies with it. It is opt-in, set up once per repository:
+
+- `.github/workflows/standards-upgrade.yml` from the template, pinned to the
+  same commit as the other agent-standards pins.
+- The `agent-standards` group in `.github/dependabot.yml`, so that PR moves
+  every agent-standards pin and nothing else.
+- The owner's GitHub App installed on the repository, and its client ID and
+  private key as the Dependabot secrets `STANDARDS_APP_CLIENT_ID` and
+  `STANDARDS_APP_PRIVATE_KEY`.
+
+On a Dependabot PR the workflow refuses unless the action and `setup-just`
+pin one commit that is a release tag of agent-standards. Then it runs
+`standards-sync` from that commit and pushes one commit with the changed
+copies, which starts CI again. A repeat run adds nothing. It never merges,
+and never runs for anyone else's PR. The owner can also start it by hand for
+a PR number (`workflow_dispatch`), to retry or for a dry run. If it fails,
+the job says why; the manual upgrade (`workflow.md`, "Versions and
+releases") always works.
+
 ## CI is the source of truth
 
 - Every check you are told to run locally also runs in CI.

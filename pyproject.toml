@@ -23,6 +23,7 @@ dev = [
 [project.scripts]
 standards = "standards.run:main"
 standards-sync = "standards.sync:main"
+standards-upgrade = "standards.upgrade:main"
 
 [build-system]
 requires = ["hatchling>=1.27"]
