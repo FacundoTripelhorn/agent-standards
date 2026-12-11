@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 
 from conftest import Repo
-from standards.check_shared import check_shared_copies, pinned_commit
+from standards.check_shared import check_shared_copies
 from standards.constants import Check
+from standards.pins import PinProblem, pinned_commit
 from standards.project_config import Tracker, load_project
 from standards.shared import (
     AGENTS_FILE,
@@ -208,7 +209,7 @@ def test_pinned_commit_ignores_comments_and_conflicts(repo: Repo) -> None:
         ".github/workflows/a.yml",
         f"# - uses: FacundoTripelhorn/agent-standards@{PIN}\n",
     )
-    assert pinned_commit(repo.root) is None
+    assert pinned_commit(repo.root) is PinProblem.MISSING
     repo.write(
         ".github/workflows/b.yml",
         f"  - uses: FacundoTripelhorn/agent-standards@{PIN}\n",
@@ -218,7 +219,7 @@ def test_pinned_commit_ignores_comments_and_conflicts(repo: Repo) -> None:
         ".github/workflows/c.yml",
         f"  - uses: FacundoTripelhorn/agent-standards@{'b' * 40}\n",
     )
-    assert pinned_commit(repo.root) is None
+    assert pinned_commit(repo.root) is PinProblem.CONFLICT
     (repo.root / "docs/agent/rules/code.md").write_text("edited\n")
     project, _ = load_project(repo.root)
     [first] = check_shared_copies(repo.root, project)
