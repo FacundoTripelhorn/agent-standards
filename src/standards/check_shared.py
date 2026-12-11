@@ -5,7 +5,6 @@ the one the workflow pins. Either way `standards-sync` restores it."""
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from standards.constants import Check, Rule
@@ -19,6 +18,7 @@ from standards.manifest import (
     read_manifest,
     render,
 )
+from standards.pins import PinProblem, pinned_commit
 from standards.project_config import Project
 from standards.shared import (
     ACTION_REPOSITORY,
@@ -34,31 +34,13 @@ from standards.shared import (
     unsafe_destinations,
 )
 
-WORKFLOWS_GLOB = ".github/workflows/*.y*ml"
-# A workflow step's uses declaration, not a comment or arbitrary text.
-PINNED_ACTION = re.compile(
-    rf"""(?:-\s*)?uses:\s*['"]?{re.escape(ACTION_REPOSITORY)}"""
-    r"""@([0-9a-f]{40})['"]?(?:\s+#.*)?"""
-)
-
-
-def pinned_commit(repo: Path) -> str | None:
-    """The unique action SHA, or None when missing or conflicting."""
-    pins = set()
-    for workflow in sorted(repo.glob(WORKFLOWS_GLOB)):
-        for line in workflow.read_text(encoding="utf-8").splitlines():
-            match = PINNED_ACTION.fullmatch(line.strip())
-            if match:
-                pins.add(match.group(1))
-    return next(iter(pins)) if len(pins) == 1 else None
-
 
 def _finding(message: str, path: str, repo: Path) -> Finding:
     pin = pinned_commit(repo)
-    if pin is None:
+    if isinstance(pin, PinProblem):
         fix = (
-            "Ensure the workflows have exactly one full-SHA agent-standards "
-            "pin, then run standards-sync with that commit."
+            f"{pin} Ensure the action and setup-just have exactly one full-SHA "
+            "agent-standards pin, then run standards-sync with that commit."
         )
     else:
         command = (
