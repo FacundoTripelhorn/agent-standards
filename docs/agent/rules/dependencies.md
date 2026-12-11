@@ -44,7 +44,7 @@ Development-only tools go in the dev group (`[dependency-groups] dev`,
 
 ## Upgrades
 
-- Dependabot opens upgrade PRs weekly, with minor and patch updates grouped
+- Dependabot opens upgrade PRs monthly, with minor and patch updates grouped
   (`templates/.github/dependabot.yml`). It covers the package manager, GitHub
   Actions and, where present, Docker.
 - A major upgrade is its own PR, with the changelog's breaking changes
