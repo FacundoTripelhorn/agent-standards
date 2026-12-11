@@ -95,21 +95,31 @@ def plan_sync(repo: Path, copies: list[str], obsolete: list[ObsoleteCopy]) -> Pl
     return plan
 
 
+def _write(repo: Path, name: str, text: str, check: bool) -> None:
+    if check:
+        print(f"would update {name}")
+        return
+    target = repo / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8", newline="\n")
+    print(f"updated {name}")
+
+
 def _apply(repo: Path, plan: Plan, check: bool) -> None:
+    """Write the copies, delete the obsolete ones, and only then the
+    inventory: if a deletion fails, the copy stays recorded and the next
+    sync retries it."""
     for name, text in plan.writes.items():
-        if check:
-            print(f"would update {name}")
-            continue
-        target = repo / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8", newline="\n")
-        print(f"updated {name}")
+        if name != MANIFEST_FILE:
+            _write(repo, name, text, check)
     for name in plan.removals:
         if check:
             print(f"would remove {name}: agent-standards no longer ships it")
             continue
         (repo / name).unlink()
         print(f"removed {name}: agent-standards no longer ships it")
+    if MANIFEST_FILE in plan.writes:
+        _write(repo, MANIFEST_FILE, plan.writes[MANIFEST_FILE], check)
     for copy in plan.kept:
         print(
             f"kept {copy.path}: agent-standards no longer ships it, but it was "

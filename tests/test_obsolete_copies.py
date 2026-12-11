@@ -101,6 +101,23 @@ def test_a_removed_rule_is_removed(
     assert paths(repo) == []
 
 
+def test_a_failed_removal_stays_recorded_for_the_next_sync(
+    repo: Repo, renamed: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def locked(path: Path, missing_ok: bool = False) -> None:
+        raise PermissionError(f"{path} is locked")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", locked)
+        with pytest.raises(PermissionError):
+            sync(["--repo", str(repo.root)])
+    assert (repo.root / OLD).is_file()
+    assert OLD in parse((repo.root / MANIFEST_FILE).read_text())
+    assert sync(["--repo", str(repo.root)]) == EXIT_OK
+    assert not (repo.root / OLD).exists()
+    assert paths(repo) == []
+
+
 def test_an_edited_obsolete_copy_is_kept_and_reported(
     repo: Repo, renamed: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
