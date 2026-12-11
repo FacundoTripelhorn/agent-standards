@@ -20,8 +20,9 @@ first").
 - The shared copies are in Prettier's default format. If the repository
   runs Prettier with other Markdown options, its config has an override
   for `AGENTS.md`, `docs/agent/rules/*.md`,
-  `.github/pull_request_template.md` and
-  `.github/ISSUE_TEMPLATE/work-item.md` that sets `tabWidth: 2`,
+  `.github/pull_request_template.md`,
+  `.github/ISSUE_TEMPLATE/work-item.md` and
+  `.github/ISSUE_TEMPLATE/epic.md` that sets `tabWidth: 2`,
   `useTabs: false` and `proseWrap: "preserve"`. Its Prettier then checks
   the copies without rewriting them. Never exclude the copies from it.
 - Unity is the one exception to "CI calls the recipe": the editor exists in
@@ -65,10 +66,10 @@ the agent-standards action, pinned by SHA, after a checkout with
 `fetch-depth: 0`. It checks `project.yml`, the PR title, file and function
 size, suppressions, pinned actions, release tags, secrets (gitleaks), and
 that the shared copies (`AGENTS.md` block, `docs/agent/rules/`, the PR
-template and, with GitHub issues, `.github/ISSUE_TEMPLATE/work-item.md`)
-match the pinned version, that `.github/agent-standards.sha256` lists them,
-and that no copy of a file the pinned version no longer ships is left: the
-fix is to run `standards-sync`.
+template and, with GitHub issues, the `work-item.md` and `epic.md` issue
+templates in `.github/ISSUE_TEMPLATE/`) match the pinned version, that
+`.github/agent-standards.sha256` lists them, and that no copy of a file the
+pinned version no longer ships is left: the fix is to run `standards-sync`.
 Coding practices that need judgement, such as names over literals, are not
 checked by CI; they are reviewed. Findings appear on the lines
 of the PR diff, each with the fix and the rule. It starts in `mode: warn`;

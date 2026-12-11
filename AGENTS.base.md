@@ -89,6 +89,12 @@ says so. Report that check as "not run", never as passed.
   and the reason for any check you skipped.
 - When code changes a fact that a doc states, update that doc in the same
   PR.
+- An issue that belongs to an epic branches from the epic's branch and its
+  PR targets it (`docs/agent/rules/workflow.md`, "Epics"). You may
+  squash-merge that PR into the epic branch, and into nothing else, only
+  when every check run ended with success, skipped or neutral, no review
+  thread is unresolved and not outdated, the PR's base is the epic branch,
+  and its issue is a sub-issue of that epic.
 
 ### Ask the owner first
 
@@ -102,7 +108,7 @@ says so. Report that check as "not run", never as passed.
 - Commit secrets, tokens or real personal data, including in test fixtures.
   Never write them to logs either.
 - Push to the default branch, rewrite history on a branch you did not
-  create, or merge a PR.
+  create or on an epic branch, or merge a PR into the default branch.
 - Change the version unless the issue is a release. Never create tags: the
   owner tags releases.
 - Skip, disable or delete a test to make CI pass.

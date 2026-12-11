@@ -4,8 +4,8 @@
         standards-sync
 
 Writes `docs/agent/rules/*.md`, the PR template and (unless project.yml says
-`tracker: linear`) the work-item issue template, and replaces the shared
-block in `AGENTS.md`. It records the copies it manages in
+`tracker: linear`) the work-item and epic issue templates, and replaces the
+shared block in `AGENTS.md`. It records the copies it manages in
 `.github/agent-standards.sha256` and deletes a recorded copy that this
 version no longer ships, unless it was edited (see `manifest`). With
 `--check` it only reports what would change.

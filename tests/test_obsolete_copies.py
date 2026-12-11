@@ -12,7 +12,14 @@ from conftest import Repo
 from standards.check_shared import check_shared_copies
 from standards.manifest import MANIFEST_FILE, ManifestError, digest, parse
 from standards.project_config import load_project
-from standards.shared import ISSUE_TEMPLATE, PR_TEMPLATE, shared_root, shared_text
+from standards.shared import (
+    BASE_FILE,
+    ISSUE_TEMPLATE,
+    PR_TEMPLATE,
+    copied_files,
+    shared_root,
+    shared_text,
+)
 from standards.sync import (
     EXIT_CHANGES,
     EXIT_EDITED_OBSOLETE,
@@ -25,7 +32,6 @@ from standards.sync import main as sync
 OLD = "docs/agent/rules/security.md"
 NEW = "docs/agent/rules/safety.md"
 PROJECT_OWNED = "docs/agent/rules/our-own.md"
-SHARED_PATHS = ["AGENTS.base.md", "docs/agent/rules", PR_TEMPLATE, ISSUE_TEMPLATE]
 
 
 @pytest.fixture
@@ -33,13 +39,9 @@ def next_release(tmp_path: Path) -> Path:
     """A copy of the originals, standing in for a later agent-standards that
     the test edits; the sync and the check read it once `use` points them there."""
     root = tmp_path / "next"
-    for name in SHARED_PATHS:
-        source = shared_root() / name
-        if source.is_dir():
-            shutil.copytree(source, root / name)
-        else:
-            (root / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(source, root / name)
+    for name in [BASE_FILE, *copied_files(shared_root(), None)]:
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(shared_root() / name, root / name)
     return root
 
 
@@ -130,6 +132,15 @@ def test_the_owner_resolves_an_edited_obsolete_copy(
     assert sync(["--repo", str(repo.root)]) == EXIT_OK
     assert paths(repo) == []
     assert (repo.root / OLD).exists() is (resolution == "keep")
+
+
+def test_an_obsolete_copy_that_is_not_utf8_is_kept(repo: Repo, renamed: Path) -> None:
+    content = "our notes\n".encode("utf-16")
+    (repo.root / OLD).write_bytes(content)
+    assert sync(["--repo", str(repo.root)]) == EXIT_EDITED_OBSOLETE
+    assert (repo.root / OLD).read_bytes() == content
+    [(path, message)] = drift(repo)
+    assert path == OLD and "edited here" in message
 
 
 def test_project_owned_files_in_a_shared_folder_are_never_touched(

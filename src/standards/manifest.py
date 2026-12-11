@@ -95,6 +95,15 @@ def render(entries: dict[str, str]) -> str:
     return _HEADER + "".join(lines)
 
 
+def _decoded(path: Path) -> str | None:
+    """A copy's text, or None if it is not UTF-8: then it cannot match the
+    recorded hash, so it counts as edited and is kept."""
+    try:
+        return read(path)
+    except UnicodeDecodeError:
+        return None
+
+
 def obsolete_copies(
     repo: Path, recorded: dict[str, str], shipped: set[str]
 ) -> list[ObsoleteCopy]:
@@ -106,7 +115,7 @@ def obsolete_copies(
         path = repo / name
         if not path.is_file() and not path.is_symlink():
             continue
-        text = read(path) if not path.is_symlink() else None
+        text = None if path.is_symlink() else _decoded(path)
         edited = text is None or digest(text) != recorded[name]
         obsolete.append(ObsoleteCopy(name, edited, recorded[name]))
     return obsolete
