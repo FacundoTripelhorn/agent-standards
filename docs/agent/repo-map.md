@@ -54,6 +54,7 @@ Where things live, by the kind of task. Read this before searching the code.
 | `standards-sync` (writes the copies, removes obsolete ones) | `src/standards/sync.py` |
 | The inventory of managed copies (`.github/agent-standards.sha256`) | `src/standards/manifest.py` |
 | Drift check of the copies | `src/standards/check_shared.py` |
+| Which commit the action and `setup-just` pin | `src/standards/pins.py` |
 | Bundling the shared files into the package | `pyproject.toml` (`force-include`) |
 | Secrets (gitleaks) | `action.yml` |
 | Installing `just` in CI (pinned release, sha256) | `setup-just/action.yml`, `setup-just/install.sh` |
