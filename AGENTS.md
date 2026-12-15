@@ -22,7 +22,8 @@ shared rules. This project also has:
 - **Modules:** `run` → `checks_repo`, `checks_code`, `check_shared` →
   `metrics`, `suppressions`, `manifest`, `pins` → `shared` → `syntax` →
   `node_types`. `upgrade` (the `standards-upgrade` command) → `sync`,
-  `pins`. `sync` (the `standards-sync` command) → `manifest` → `shared`. `context`, `gitio`, `project_config`, `findings` and
+  `pins`. `sync` (the `standards-sync` command) → `manifest` → `shared`.
+  `context`, `gitio`, `project_config`, `findings` and
   `constants` are used by all of them.
   Imports only go in the direction of the arrows.
 - **External systems:** git (through `gitio` only), the GitHub event file
