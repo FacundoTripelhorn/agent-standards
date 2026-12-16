@@ -101,8 +101,9 @@ shared copies with it. It is opt-in, set up once per repository:
 - The `agent-standards` group in `.github/dependabot.yml`, so that PR moves
   every agent-standards pin and nothing else.
 - The owner's GitHub App installed on the repository, and its client ID and
-  private key as the Dependabot secrets `STANDARDS_APP_CLIENT_ID` and
-  `STANDARDS_APP_PRIVATE_KEY`.
+  private key as `STANDARDS_APP_CLIENT_ID` and `STANDARDS_APP_PRIVATE_KEY`,
+  in both the Dependabot secrets and the Actions secrets. A Dependabot PR
+  reads the first, a manual run reads the second.
 
 On a Dependabot PR the workflow refuses unless the action and `setup-just`
 pin one commit that is a release tag of agent-standards. Then it runs

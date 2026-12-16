@@ -2,7 +2,9 @@
 # agent-standards pin, this commits the matching shared copies into the same
 # PR. Nothing merges by itself. Rules: docs/agent/rules/ci.md, "Upgrades".
 # Setup, once per repository: install the owner's GitHub App on it, and add
-# the Dependabot secrets STANDARDS_APP_CLIENT_ID and STANDARDS_APP_PRIVATE_KEY.
+# STANDARDS_APP_CLIENT_ID and STANDARDS_APP_PRIVATE_KEY as both Dependabot
+# secrets (Dependabot PRs read those) and Actions secrets (a manual run reads
+# those).
 # Keep the pin below on the same commit as the other agent-standards pins;
 # Dependabot's agent-standards group updates them together.
 name: Standards upgrade

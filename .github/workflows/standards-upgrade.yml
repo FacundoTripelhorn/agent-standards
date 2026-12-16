@@ -13,10 +13,10 @@ on:
         default: ""
     secrets:
       client-id:
-        description: "The GitHub App's client ID (Dependabot secret STANDARDS_APP_CLIENT_ID)."
+        description: "The GitHub App's client ID (secret STANDARDS_APP_CLIENT_ID, in both Dependabot and Actions secrets)."
         required: true
       private-key:
-        description: "The GitHub App's private key (Dependabot secret STANDARDS_APP_PRIVATE_KEY)."
+        description: "The GitHub App's private key (secret STANDARDS_APP_PRIVATE_KEY, in both Dependabot and Actions secrets)."
         required: true
 
 permissions:

@@ -74,9 +74,9 @@ One PR per repository, for its own issue (`<KEY>-<n> Adopt the shared rules`):
    repository (the checks and `setup-just`) pinned to the same commit SHA.
 6. Optional, automatic upgrades (`ci.md`, "Upgrades"):
    `templates/.github/workflows/standards-upgrade.yml`, pinned to the same
-   commit. The owner installs the GitHub App on the repository and adds the
-   Dependabot secrets `STANDARDS_APP_CLIENT_ID` and
-   `STANDARDS_APP_PRIVATE_KEY`.
+   commit. The owner installs the GitHub App on the repository and adds
+   `STANDARDS_APP_CLIENT_ID` and `STANDARDS_APP_PRIVATE_KEY` as both
+   Dependabot secrets and Actions secrets.
 7. `.github/dependabot.yml` and `.gitattributes`. Where
    the repository already has one of these files, add the template's lines
    to it; never replace it (an existing `.gitattributes` may hold
