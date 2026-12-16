@@ -9,6 +9,11 @@ updates:
     schedule:
       interval: "monthly"
     groups:
+      # agent-standards alone, every update type: its PR moves every
+      # agent-standards pin to one release, and the standards-upgrade
+      # workflow adds the matching shared copies to it.
+      agent-standards:
+        patterns: ["FacundoTripelhorn/agent-standards*"]
       actions:
         patterns: ["*"]
         # Majors stay out of the group: each is its own PR (dependencies.md).
