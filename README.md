@@ -1,41 +1,55 @@
 # agent-standards
 
-Shared working rules for every repository: what agents and people read
-(`AGENTS.base.md` and `docs/agent/rules/`), how each project describes
-itself (`project.yml`), the issue and PR templates, and the size thresholds.
+[![CI](https://github.com/FacundoTripelhorn/agent-standards/actions/workflows/ci.yml/badge.svg)](https://github.com/FacundoTripelhorn/agent-standards/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/FacundoTripelhorn/agent-standards?label=release)](https://github.com/FacundoTripelhorn/agent-standards/tags)
+[![License](https://img.shields.io/github/license/FacundoTripelhorn/agent-standards)](LICENSE)
+
+One set of working rules for every repository, for AI agents and people
+alike: what they read, how each project describes itself, the issue and PR
+templates, a shared CI check, and a sync that keeps every copy up to date.
+
+- **Shared rules:** one `AGENTS.md` block and seven rule files, synced into
+  each repository.
+- **One CI check:** the `standards` job reports copies that drifted and files
+  over the size limits.
+- **Automatic upgrades:** Dependabot proposes the new pin and the sync
+  workflow updates the copies.
 
 ## Contents
 
-| Path | What it is |
-|---|---|
-| `AGENTS.base.md` | The shared block synced into every repository's `AGENTS.md`, below the project part. |
-| `templates/AGENTS.md` | The project part of `AGENTS.md`: summary, extra commands, architecture, versioning, project rules, other documents. |
-| `docs/agent/rules/` | The detail behind each base rule, synced into every repository and read on demand: `code.md`, `security.md`, `workflow.md`, `dependencies.md`, `ci.md`, `docs.md`, `thresholds.md`. |
-| `project.example.yml` | The `project.yml` every repository has at its root. |
-| `.github/pull_request_template.md` | PR template every repository uses. |
-| `.github/ISSUE_TEMPLATE/work-item.md` | Issue template synced into GitHub-tracked projects (same fields in Linear). |
-| `.github/ISSUE_TEMPLATE/epic.md` | Epic issue template synced into GitHub-tracked projects (`workflow.md`, "Epics"). |
-| `templates/docs/agent/` | Starting points for the three agent docs every repository has. |
-| `templates/docs/design.md` | Headings for the optional design document. |
-| `templates/README.md` | Sections and badges for every repository's `README.md`. |
-| `templates/just/` | `justfile` starting points for Python (uv), TypeScript (pnpm/npm) and Unity. |
-| `templates/.github/` | `ci.yml` with the `standards`, `check`, `test` and `build` jobs, and `dependabot.yml`. |
-| `templates/.gitattributes` | Marks lockfiles as generated. |
-| `action.yml`, `src/standards/` | The shared CI check every repository's `standards` job runs (`docs/agent/rules/ci.md`). |
+- `AGENTS.base.md`: the shared block synced into every repository's
+  `AGENTS.md`, below the project part.
+- `templates/AGENTS.md`: the project part of `AGENTS.md`: summary, extra
+  commands, architecture, versioning, project rules, other documents.
+- `docs/agent/rules/`: the detail behind each base rule, synced into every
+  repository and read on demand: `code.md`, `security.md`, `workflow.md`,
+  `dependencies.md`, `ci.md`, `docs.md`, `thresholds.md`.
+- `project.example.yml`: the `project.yml` every repository has at its root.
+- `.github/pull_request_template.md`: the PR template every repository uses.
+- `.github/ISSUE_TEMPLATE/work-item.md`: the issue template synced into
+  GitHub-tracked projects (same fields in Linear).
+- `.github/ISSUE_TEMPLATE/epic.md`: the epic issue template synced into
+  GitHub-tracked projects (`workflow.md`, "Epics").
+- `templates/docs/agent/`: starting points for the three agent docs every
+  repository has.
+- `templates/docs/design.md`: headings for the optional design document.
+- `templates/README.md`: sections and badges for every repository's
+  `README.md`.
+- `templates/just/`: `justfile` starting points for Python (uv), TypeScript
+  (pnpm/npm) and Unity.
+- `templates/.github/`: `ci.yml` with the `standards`, `check`, `test` and
+  `build` jobs, and `dependabot.yml`.
+- `templates/.gitattributes`: marks lockfiles as generated.
+- `action.yml`, `src/standards/`: the shared CI check every repository's
+  `standards` job runs (`docs/agent/rules/ci.md`).
 
 ## Projects
 
-| Repository | Key | Tracker | Language | Docs language | Default branch | Status |
-|---|---|---|---|---|---|---|
-| facturadorE | `FAC` | Linear | es-AR | es-AR | master | active |
-| CoastKids | `CK` | GitHub | es-AR | en | main | active |
-| DeskPet | `DPET` | GitHub | en | en | main | active |
-| GhostMCP | `GHOST` | GitHub | en | en | main | active |
-| GroceryAgent | `GA` | Linear | en | en | master | paused |
-| agent-standards | `AST` | GitHub | en | en | main | active |
-
-Each project numbers its own issues: `FAC` and `GA` in Linear, the others in
-GitHub Issues of their repository.
+Each repository that follows these rules describes itself in its own
+`project.yml` (key, tracker, languages, default branch, status), with
+[`project.example.yml`](project.example.yml) as the format. Each project
+numbers its own issues with its key: in Linear for `tracker: linear`, in the
+repository's GitHub Issues otherwise.
 
 ## Conventions in one line each
 
