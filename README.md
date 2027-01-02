@@ -1,4 +1,9 @@
-# agent-standards
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
+    <img src="docs/assets/header-light.svg" alt="agent-standards" width="465">
+  </picture>
+</h1>
 
 [![CI](https://github.com/FacundoTripelhorn/agent-standards/actions/workflows/ci.yml/badge.svg)](https://github.com/FacundoTripelhorn/agent-standards/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/FacundoTripelhorn/agent-standards?label=release)](https://github.com/FacundoTripelhorn/agent-standards/tags)
