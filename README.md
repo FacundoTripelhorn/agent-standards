@@ -17,6 +17,7 @@ itself (`project.yml`), the issue and PR templates, and the size thresholds.
 | `.github/ISSUE_TEMPLATE/epic.md` | Epic issue template synced into GitHub-tracked projects (`workflow.md`, "Epics"). |
 | `templates/docs/agent/` | Starting points for the three agent docs every repository has. |
 | `templates/docs/design.md` | Headings for the optional design document. |
+| `templates/README.md` | Sections and badges for every repository's `README.md`. |
 | `templates/just/` | `justfile` starting points for Python (uv), TypeScript (pnpm/npm) and Unity. |
 | `templates/.github/` | `ci.yml` with the `standards`, `check`, `test` and `build` jobs, and `dependabot.yml`. |
 | `templates/.gitattributes` | Marks lockfiles as generated. |
